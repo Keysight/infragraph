@@ -74,6 +74,8 @@ message Infrastructure {
 
 // A schema with a namespace used to validate opaque serialized documents.
 // The choice selects the validator that is used.
+// A schema SHOULD set additionalProperties to false on every object
+// so that unknown keys fail validation, see the definition fields.
 message InfrastructureSchema {
 
   // Globally unique namespace of the schema. Annotated documents and
@@ -118,6 +120,10 @@ message InfrastructureSchemaJsonSchema {
   // error. The size of the definition is bounded.
   // Without a $schema keyword, the validator uses JSON Schema
   // draft 2020-12.
+  // Set additionalProperties to false on every object. An object
+  // schema accepts keys it does not declare unless it does, so an
+  // unknown or misspelled key, such as sped for speed, is accepted
+  // and a schema filter on the correct key silently does not match.
   // required = true
   optional string definition = 1;
 }
@@ -137,6 +143,10 @@ message InfrastructureSchemaOpenApi {
   // document, also when validating against the root object.
   // Patterns are evaluated with RE2, so a pattern that uses
   // lookahead or a backreference is an error.
+  // Set additionalProperties to false on every object schema. An
+  // object schema accepts keys it does not declare unless it does,
+  // so an unknown or misspelled key is accepted and a schema filter
+  // on the correct key silently does not match.
   // required = true
   optional string definition = 1;
 
