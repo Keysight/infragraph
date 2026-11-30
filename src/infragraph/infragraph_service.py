@@ -869,7 +869,12 @@ class InfraGraphService(Api):
 
     @staticmethod
     def _stringify(v):
-        return v if isinstance(v, str) else str(v)
+        """Strings pass through, dicts and lists become JSON, others str."""
+        if isinstance(v, str):
+            return v
+        if isinstance(v, (dict, list)):
+            return json.dumps(v, sort_keys=True)
+        return str(v)
 
     def populate_infragraph_dict(self, source_graph, attr_type):
         infragraph_dict = {
@@ -1244,7 +1249,7 @@ class InfraGraphService(Api):
                 if node in self._graph:
                     attrs = self._graph.nodes[node]
                     for k, v in attrs.items():
-                        query_response_node.attributes.add(attribute=k, value=str(v))
+                        query_response_node.attributes.add(attribute=k, value=InfraGraphService._stringify(v))
                 else:
                     warnings.warn(f"{node} not present in networx graph")
         else:
@@ -1264,7 +1269,7 @@ class InfraGraphService(Api):
                     self._add_response_references(query_response_node, matched_references.get(node, []))
                     # add those specific nodes?
                     for k, v in attribute_match.items():
-                        query_response_node.attributes.add(attribute=k, value=str(v))
+                        query_response_node.attributes.add(attribute=k, value=InfraGraphService._stringify(v))
 
     def _match_schema_filters(self, node, schema_filters, matched_references) -> bool:
         """True if every schema filter holds for the node, the references that
@@ -1343,7 +1348,7 @@ class InfraGraphService(Api):
                     query_response_edge = edge_filter_result.edges.add(ep1=endpoints[0], ep2=endpoints[1])
                     attrs = self._graph.edges[endpoints[0], endpoints[1]]
                     for k, v in attrs.items():
-                        query_response_edge.attributes.add(attribute=k, value=str(v))
+                        query_response_edge.attributes.add(attribute=k, value=InfraGraphService._stringify(v))
                 else:
                     warnings.warn(f"{endpoints[0]} and {endpoints[1]} not present in networx graph")
         else:
@@ -1363,7 +1368,7 @@ class InfraGraphService(Api):
                         query_response_edge = edge_filter_result.edges.add(ep1=endpoints[0], ep2=endpoints[1])
                         # add those specific nodes?
                         for k, v in attribute_match.items():
-                            query_response_edge.attributes.add(attribute=k, value=str(v))
+                            query_response_edge.attributes.add(attribute=k, value=InfraGraphService._stringify(v))
 
     @staticmethod
     def _validate_unique_filter_names(filters, filter_type: str):
@@ -1419,7 +1424,7 @@ class InfraGraphService(Api):
                 if len(attribute_match) > 0:
                     # add those specific attributes
                     for k, v in attribute_match.items():
-                        filter_response.graph.add(attribute=k, value=str(v))
+                        filter_response.graph.add(attribute=k, value=InfraGraphService._stringify(v))
 
             return query_response
 
@@ -1439,7 +1444,7 @@ class InfraGraphService(Api):
         def value_matches(master_value, query_value):
             if master_value is None:
                 return False
-            master = str(master_value)
+            master = InfraGraphService._stringify(master_value)
             query = str(query_value)
             master = master.lower()
             query = query.lower()

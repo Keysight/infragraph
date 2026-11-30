@@ -731,3 +731,32 @@ def test_schema_dependencies_are_optional(tmp_path):
     result = subprocess.run([sys.executable, "-I", str(script), str(Path(infragraph.__file__).parent.parent)],
         capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
+
+
+def test_graph_filter_returns_schemas_and_documents_as_json():
+    service = _service()
+    _lab(service)
+    request = QueryRequest()
+    request.choice = QueryRequest.ATTRIBUTE_QUERY
+    graph_filter = request.attribute_query.graph_filter
+    graph_filter.logic = "or"
+    graph_filter.attributes.add(attribute="schemas", value="")
+    graph_filter.attributes.add(attribute="documents", value="")
+    response = service.query_graph(request)
+    values = {a.attribute: json.loads(a.value) for a in response.attribute_query.graph}
+    assert values["schemas"][0]["namespace"] == SWITCH_NS
+    assert {d["name"] for d in values["documents"]} == {
+        "leafsw0-config", "leafsw1-config", "spine0-config"
+    }
+
+
+def test_node_filter_returns_references_as_json():
+    service = _service()
+    _lab(service)
+    request = QueryRequest()
+    request.choice = QueryRequest.ATTRIBUTE_QUERY
+    node_filter = request.attribute_query.node_filters.add(name="f")
+    node_filter.node_identifiers = ["leafsw[0]"]
+    response = service.query_graph(request)
+    attrs = {a.attribute: a.value for a in response.attribute_query.nodes[0].nodes[0].attributes}
+    assert json.loads(attrs["references"]) == [{"document": "leafsw0-config"}]
