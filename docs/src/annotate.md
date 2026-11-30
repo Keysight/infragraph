@@ -84,9 +84,26 @@ Graph attributes are stored in the NetworkX `Graph.graph` dictionary and are ret
 
 Immutable infrastructure-derived attributes (e.g., `type`, `link`) are rejected on graph targets, consistent with node and edge annotation rules.
 
+## Schema data in the NetworkX graph
+The service publishes schema data in the NetworkX graph, so a consumer of `get_networkx_graph()` or the `networkx` `get_graph` response needs no service call.
+
+- `Graph.graph["schemas"]` holds the declared schema definitions.
+- `Graph.graph["documents"]` holds the annotated documents as `name`, `namespace` and canonical JSON `value`.
+- The `references` node attribute holds the `document` and optional `pointer` of each reference.
+- The names `schemas`, `documents` and `references` are reserved. Annotations that target them on a node or the graph are skipped with a warning.
+- The `infragraph` response exports this data under `infrastructure.schemas` and `annotations.schemas`, which `set_graph` and `annotate_graph` accept back.
+
 <details open>
 <summary><strong>Add metadata attributes to the graph</strong></summary>
 ```python
 {% include-markdown "../../src/tests/test_graph_annotations.py" %}
 ```
 </details>
+
+## Rejecting unknown keys in annotated documents
+A JSON Schema object accepts keys it does not declare unless the schema sets `additionalProperties: false`.
+
+- Set `additionalProperties: false` on every object in a schema.
+- Without it, `xyz: 23` at the top level of a document is accepted and stored.
+- Without it, a nested typo such as `sped: 100G` for `speed` is accepted, and a `schema_filters` query on `.speed` silently does not match the node.
+- With it, `annotate_graph` fails with `Additional properties are not allowed ('sped' was unexpected)`.
