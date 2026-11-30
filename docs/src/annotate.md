@@ -99,3 +99,11 @@ The service publishes schema data in the NetworkX graph, so a consumer of `get_n
 {% include-markdown "../../src/tests/test_graph_annotations.py" %}
 ```
 </details>
+
+## Rejecting unknown keys in annotated documents
+A JSON Schema object accepts keys it does not declare unless the schema sets `additionalProperties: false`.
+
+- Set `additionalProperties: false` on every object in a schema.
+- Without it, `xyz: 23` at the top level of a document is accepted and stored.
+- Without it, a nested typo such as `sped: 100G` for `speed` is accepted, and a `schema_filters` query on `.speed` silently does not match the node.
+- With it, `annotate_graph` fails with `Additional properties are not allowed ('sped' was unexpected)`.

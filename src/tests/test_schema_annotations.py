@@ -15,6 +15,7 @@ ERRORS = (ValueError, InfrastructureError)
 SWITCH_NS = "fabricgym.switch.v1"
 SWITCH_SCHEMA = """\
 type: object
+additionalProperties: false
 required: [role]
 properties:
   role: { enum: [leaf, spine] }
@@ -24,6 +25,7 @@ properties:
     type: object
     additionalProperties:
       type: object
+      additionalProperties: false
       properties:
         speed: { type: string }
         vlan:  { type: integer }
@@ -124,6 +126,22 @@ def test_invalid_document_is_rejected_and_nothing_applied():
 
     with pytest.raises(ERRORS):
         _annotate(service, {"good": SPINE0, "bad": "role: router\n"})
+
+    assert service._documents == {}
+
+
+@pytest.mark.parametrize(
+    "text, unexpected",
+    [
+        ("role: spine\nxyz: 23\n", "xyz"),
+        ("role: leaf\ninterfaces:\n  eth1: { sped: 100G, vlan: 20 }\n", "sped"),
+    ],
+)
+def test_undeclared_key_is_rejected_by_a_strict_schema(text, unexpected):
+    service = _service()
+
+    with pytest.raises(ERRORS, match=unexpected):
+        _annotate(service, {"bad": text})
 
     assert service._documents == {}
 
