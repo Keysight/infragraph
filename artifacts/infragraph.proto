@@ -63,8 +63,6 @@ message Infrastructure {
   // graph.
   repeated InfrastructureEdge edges = 6;
 
-  // Under Review: Schema annotations are a proposal under review
-  // 
   // An inventory of schemas that annotations can reference.
   // A document of a schema is annotated once at graph level, and
   // nodes reference elements of it. A schema MUST be declared here
@@ -726,8 +724,6 @@ message AnnotationNode {
   // An inventory of attributes and values.
   repeated AnnotationAttribute attributes = 2;
 
-  // Under Review: Schema annotations are a proposal under review
-  // 
   // References from the node to elements of documents. A node holds
   // a set of references, and a reference that is already
   // present is a no-op.
@@ -782,8 +778,6 @@ message Annotation {
   // List of attributes to apply to the whole graph.
   repeated AnnotationAttribute graph = 4;
 
-  // Under Review: Schema annotations are a proposal under review
-  // 
   // Documents of declared schemas, annotated at graph level under
   // their schema. They are applied before the node references of the
   // same request, so a document and the references to it can be
@@ -859,8 +853,6 @@ message QueryResponseNode {
   // An inventory of attributes and values of the current node.
   repeated QueryAttribute attributes = 2;
 
-  // Under Review: Schema annotations are a proposal under review
-  // 
   // The references of the node that matched a schema filter.
   repeated QueryReference references = 3;
 }
@@ -976,8 +968,6 @@ message QueryRequestNode {
   // are returned with all of their attributes and no attribute-based narrowing is applied.
   QueryRequestAttribute attribute_filters = 2;
 
-  // Under Review: Schema annotations are a proposal under review
-  // 
   // Filters on the elements of documents that nodes reference.
   // If node_identifiers is set, the filters are evaluated only
   // against those nodes. Otherwise they are evaluated against every

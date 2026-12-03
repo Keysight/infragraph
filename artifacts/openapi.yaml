@@ -228,9 +228,6 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Infrastructure.Schema'
-          x-status:
-            status: under_review
-            information: Schema annotations are a proposal under review
           x-field-uid: 7
     Infrastructure.Schema:
       description: |-
@@ -1116,9 +1113,6 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Annotation.Reference'
-          x-status:
-            status: under_review
-            information: Schema annotations are a proposal under review
           x-field-uid: 3
     Annotation.Link:
       description: |-
@@ -1208,9 +1202,6 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Annotation.Schema'
-          x-status:
-            status: under_review
-            information: Schema annotations are a proposal under review
           x-field-uid: 5
     Query.Attribute:
       description: |-
@@ -1312,9 +1303,6 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Query.Reference'
-          x-status:
-            status: under_review
-            information: Schema annotations are a proposal under review
           x-field-uid: 3
     Query.Response.Edge:
       description: |-
@@ -1484,9 +1472,6 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Query.SchemaFilter'
-          x-status:
-            status: under_review
-            information: Schema annotations are a proposal under review
           x-field-uid: 4
     Query.Request.Edge:
       description: |-
