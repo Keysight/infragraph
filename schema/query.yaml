@@ -93,9 +93,6 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Query.Reference'
-          x-status:
-            status: under_review
-            information: Schema annotations are a proposal under review
           x-field-uid: 3
     Query.Response.Edge:
       description: Matched edges and their attributes present in the graph.
@@ -245,9 +242,6 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Query.SchemaFilter'
-          x-status:
-            status: under_review
-            information: Schema annotations are a proposal under review
           x-field-uid: 4
     Query.Request.Edge:
       description: |-

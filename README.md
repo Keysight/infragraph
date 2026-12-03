@@ -25,11 +25,13 @@ Additional information such as background, schema and examples can be found in t
 
 InfraGraph ships with a CLI that lets you convert existing system descriptions into InfraGraph format and visualize infrastructure topologies.
 
-Install using pip:
+Install using pip (Python 3.10 or later):
 
 ```bash
 pip install infragraph
 ```
+
+To use [schema-validated annotations](https://infragraph.dev/annotate/#schema-validated-annotations), install the optional `schemas` extra with `pip install "infragraph[schemas]"`.
 
 Or clone the repo and run `make clean && make install`, or download the `.whl` from [releases](https://github.com/Keysight/infragraph/releases) and install it with `pip install infragraph-<version>.whl`.
 
