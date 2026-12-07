@@ -112,9 +112,6 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Annotation.Reference'
-          x-status:
-            status: under_review
-            information: Schema annotations are a proposal under review
           x-field-uid: 3
     Annotation.Link:
       description: Defines an annotation to be applied to a graph link.
@@ -197,7 +194,4 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Annotation.Schema'
-          x-status:
-            status: under_review
-            information: Schema annotations are a proposal under review
           x-field-uid: 5

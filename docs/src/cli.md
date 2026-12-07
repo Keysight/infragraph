@@ -4,8 +4,16 @@ InfraGraph provides a command-line interface (CLI) built with [Typer](https://ty
 
 ## Installation
 
+InfraGraph requires Python 3.10 or later.
+
 ```bash
 pip install infragraph
+```
+
+To use [schema-validated annotations](annotate.md#schema-validated-annotations), install the optional `schemas` extra:
+
+```bash
+pip install "infragraph[schemas]"
 ```
 
 Alternatively, clone the repo and build:
@@ -42,7 +50,7 @@ infragraph translate <tool> -i <input_file> -o <output_file> --dump <format>
 | `-o`, `--output` | Output file path (default: `dev.yaml`) |
 | `--dump` | Output format — `yaml` or `json` (default: `yaml`) |
 
-**Supported translators:** `lstopo`
+**Supported translators:** `lstopo`, `nccl`
 
 **Example** — convert an `lstopo` XML export to InfraGraph YAML:
 
