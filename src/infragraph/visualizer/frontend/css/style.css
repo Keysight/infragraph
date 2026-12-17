@@ -819,3 +819,42 @@ div.vis-tooltip {
     flex: 0 0 auto;
     accent-color: var(--accent-orange);
 }
+
+/* TEMP(planes): bar of chips that show/hide the planes of a multiplanar fabric */
+#planeBar {
+    position: fixed;
+    top: 56px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    display: none;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    max-width: calc(100vw - 320px);
+    padding: 6px 10px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+.plane-bar-title { font-weight: 600; margin-right: 2px; }
+.plane-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font: inherit;
+    cursor: pointer;
+}
+.plane-chip[aria-pressed="false"] { opacity: 0.45; text-decoration: line-through; }
+.plane-chip:hover { border-color: var(--text-secondary); }
+.plane-chip:focus-visible { outline: 2px solid var(--accent-blue); outline-offset: 1px; }
+.plane-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }

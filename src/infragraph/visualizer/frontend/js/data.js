@@ -74,6 +74,7 @@ function prepareData(rawData) {
         // Rack view context: the switches a rack uplinks to are shown faded so
         // the rack's own members read as the subject of the view.
         if (typeof n.inRack === 'boolean') node.inRack = n.inRack;
+        if (typeof n.plane === 'number') node.plane = n.plane;   // TEMP(planes)
         if (n.inRack === false) {
             node.opacity = 0.5;
             node.font = Object.assign({}, node.font, { color: isDark ? '#8b949e' : '#8c959f' });
@@ -111,6 +112,7 @@ function prepareData(rawData) {
             },
             smooth: large ? { enabled: false } : { enabled: true, type: 'continuous', roundness: 0.15 },
             linkType: e.link || 'unknown',
+            plane: (typeof e.plane === 'number') ? e.plane : undefined,   // TEMP(planes)
             count: e.count || 1
         };
     });

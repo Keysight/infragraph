@@ -1,4 +1,5 @@
 import os
+import re
 import shutil
 from collections import deque
 import sys
@@ -39,6 +40,60 @@ class Visualizer:
         "serdes": "#72928C", "electrical": "#C3554F", "internal_binding": "#888888",
     }
 
+    # TEMP(planes): colours of the planes of a multiplanar fabric, by plane index.
+    PLANE_COLORS = ["#2f7de1", "#e8590c", "#2f9e44", "#9c36b5",
+                    "#0c8599", "#d6336c", "#868e96", "#e0a800"]
+    _PLANE_IN_NAME = re.compile(r"(?:^|_)plane_(\d+)(?:_|$)")
+
+    def _plane_color(self, plane):
+        return self.PLANE_COLORS[plane % len(self.PLANE_COLORS)]
+
+    def _instance_planes(self):
+        """TEMP(planes): plane of every device instance that sits in exactly one plane.
+
+        A device instance is in a plane when all of its graph nodes carry the same
+        ``plane`` annotation, or else when its instance name contains ``plane_<n>``.
+        Hosts of a multiplanar fabric have ports in every plane, so they get none.
+        Returns:
+            dict "<instance>_<index>" -> int"""
+        G = self.service.get_networkx_graph()
+        seen, total = {}, {}
+        for node_id, attrs in G.nodes(data=True):
+            parts = node_id.split(".")
+            if len(parts) < 2:
+                continue
+            key = f"{parts[0]}_{parts[1]}"
+            total[key] = total.get(key, 0) + 1
+            if attrs.get("plane") is not None:
+                seen.setdefault(key, []).append(str(attrs["plane"]))
+        planes = {}
+        for key, values in seen.items():
+            if len(values) == total[key] and len(set(values)) == 1 and values[0].lstrip("-").isdigit():
+                planes[key] = int(values[0])
+        for instance in self.service.infrastructure.instances:
+            match = self._PLANE_IN_NAME.search(instance.name)
+            if match:
+                for idx in range(instance.count):
+                    planes.setdefault(f"{instance.name}_{idx}", int(match.group(1)))
+        return planes
+
+    def _device_roles_from_annotations(self):
+        """Host and switch device names, from the ``device_type`` node annotation
+        (``host`` / ``switch``) of the instances of each device.
+        Returns:
+            (host device names, switch device names)"""
+        device_of = {i.name: i.device for i in self.service.infrastructure.instances}
+        hosts, switches = [], []
+        for node_id, attrs in self.service.get_networkx_graph().nodes(data=True):
+            device = device_of.get(node_id.split(".")[0])
+            role = attrs.get("device_type")
+            if device is None or role not in ("host", "switch"):
+                continue
+            names = hosts if role == "host" else switches
+            if device not in names:
+                names.append(device)
+        return hosts, switches
+
     def __init__(self, service=None, output="./viz", hosts=(), switches=()):
         """
         entry point to visualizer
@@ -55,6 +110,9 @@ class Visualizer:
         self.switch_names = self._split_names(switches)
         self.all_device_names = set()
         self.output_dir = None
+        # Without --hosts/--switches, take the roles from the device_type annotations.
+        if not self.host_names and not self.switch_names:
+            self.host_names, self.switch_names = self._device_roles_from_annotations()
 
         print(f"Infrastructure: {self.service.infrastructure.name}")
         print(f"  Devices: {list(self.service._device_data.keys())}")
@@ -404,6 +462,10 @@ class Visualizer:
                 "ratio": round(total / len(c_nodes), 1),
                 "default": k == max(default_level, 1),
             }
+            # TEMP(planes)
+            for key in ("planes", "planeColors"):
+                if key in infra_json:
+                    views[f"infrastructure_compressed_{k}.json"][key] = infra_json[key]
         return views
 
     def _compute_layout(self, nodes, edges, group_of, spacing=None):
@@ -427,6 +489,17 @@ class Visualizer:
         by_level = {}
         for nid, lv in level.items():
             by_level.setdefault(lv, []).append(nid)
+
+        # TEMP(planes): planes are drawn as separate columns.
+        plane_of = {n["id"]: n["plane"] for n in nodes if n.get("plane") is not None}
+        if plane_of:
+            x = self._plane_layout_x(level, adj, order, plane_of, spacing)
+            xs = list(x.values())
+            n_levels = max(len(by_level) - 1, 1)
+            level_sep = int(min(max((max(xs) - min(xs)) / (self.LAYOUT_ASPECT * n_levels),
+                                    self.LAYOUT_MIN_LEVEL_SEP), self.LAYOUT_MAX_LEVEL_SEP))
+            return {nid: {"level": level[nid], "x": int(round(x[nid])), "y": -level[nid] * level_sep}
+                    for nid in level}
 
         x = {}
         for lv in sorted(by_level):
@@ -459,6 +532,70 @@ class Visualizer:
 
         return {nid: {"level": level[nid], "x": int(round(x[nid])), "y": -level[nid] * level_sep}
                 for nid in level}
+
+    LAYOUT_PLANE_GAP = 2.0   # TEMP(planes): empty space between plane columns, in node spacings
+
+    def _plane_layout_x(self, level, adj, order, plane_of, spacing):
+        """TEMP(planes): x position of every node when the view has planes.
+
+        Every plane is a column: its nodes are laid out level by level, each
+        level centred on the column and ordered by the mean position of its
+        neighbours one level down inside the same plane. Columns stand side by
+        side in plane order. Nodes outside any plane (the shared hosts) are
+        spread over the full width, each level centred under the columns. When
+        the shared rows are wider than the columns, the columns are spread out
+        to cover them.
+        Returns:
+            dict id -> float"""
+        def row_positions(ids, bary):
+            """Order ids by barycenter and space them evenly around 0."""
+            ids = sorted(ids, key=lambda nid: (bary.get(nid, 0.0), order[nid]))
+            return {nid: (i - (len(ids) - 1) / 2.0) * spacing for i, nid in enumerate(ids)}
+
+        # Column-local positions.
+        local, width = {}, {}
+        planes = sorted(set(plane_of.values()))
+        for plane in planes:
+            rows = {}
+            for nid, p in plane_of.items():
+                if p == plane:
+                    rows.setdefault(level[nid], []).append(nid)
+            for lv in sorted(rows):
+                bary = {}
+                for nid in rows[lv]:
+                    below = [local[m] for m in adj[nid] if m in local and plane_of.get(m) == plane and level[m] < lv]
+                    bary[nid] = sum(below) / len(below) if below else 0.0
+                local.update(row_positions(rows[lv], bary))
+            width[plane] = (max(len(r) for r in rows.values()) - 1) * spacing
+
+        # Shared rows (level 0 keeps the instance order, like the plain layout).
+        shared_rows = {}
+        for nid in level:
+            if nid not in plane_of:
+                shared_rows.setdefault(level[nid], []).append(nid)
+        shared_width = max([(len(r) - 1) * spacing for r in shared_rows.values()], default=0)
+
+        # Column centres, left to right, centred on 0.
+        gap = self.LAYOUT_PLANE_GAP * spacing
+        total = sum(width.values()) + gap * (len(planes) - 1)
+        stretch = max(shared_width / total, 1.0) if total > 0 and len(planes) > 1 else 1.0
+        centre, cursor = {}, -total / 2.0
+        for plane in planes:
+            centre[plane] = (cursor + width[plane] / 2.0) * stretch
+            cursor += width[plane] + gap
+
+        x = {nid: centre[plane_of[nid]] + local[nid] for nid in plane_of}
+        for lv in sorted(shared_rows):
+            ids = shared_rows[lv]
+            if lv == 0:
+                x.update(row_positions(ids, {nid: order[nid] for nid in ids}))
+            else:
+                bary = {}
+                for nid in ids:
+                    below = [x[m] for m in adj[nid] if m in x and level[m] < lv]
+                    bary[nid] = sum(below) / len(below) if below else 0.0
+                x.update(row_positions(ids, bary))
+        return x
 
     def _generate_component_json(self, device_name, device_data):
         """Generate a device component view JSON from a DeviceData object.
@@ -556,6 +693,7 @@ class Visualizer:
         # Instance nodes
         nodes = []
         group_of = {}
+        plane_of = self._instance_planes()   # TEMP(planes)
         for instance in self.service.infrastructure.instances:
             device_name = instance.device
             for idx in range(instance.count):
@@ -581,6 +719,11 @@ class Visualizer:
                     "drillable": drillable,
                     "drillTarget": f"{device_name}.json" if drillable else None,
                 })
+                # TEMP(planes)
+                plane = plane_of.get(f"{instance.name}_{idx}")
+                if plane is not None:
+                    nodes[-1]["plane"] = plane
+                    nodes[-1]["title"] += f"\nPlane: {plane}"
                 group_of[f"{instance.name}_{idx}"] = instance.name
 
         # Infrastructure edges from NetworkX graph
@@ -612,6 +755,15 @@ class Visualizer:
                 "from": u_inst, "to": v_inst, "link": link,
                 "color": self._get_link_color(link), "title": title,"label":link,
             })
+            # TEMP(planes): a link belongs to the plane of its switch end(s) and
+            # takes that plane's colour.
+            edge_planes = {plane_of[i] for i in (u_inst, v_inst) if i in plane_of}
+            if len(edge_planes) == 1:
+                plane = edge_planes.pop()
+                raw_edges[-1].update({
+                    "plane": plane, "color": self._plane_color(plane),
+                    "title": f"{title}\nPlane: {plane}",
+                })
 
         edges = self._collapse_parallel_edges(raw_edges)
 
@@ -623,10 +775,16 @@ class Visualizer:
             n.update(layout[n["id"]])
         self._instance_group_of = group_of
 
-        return {
+        view = {
             "nodes": nodes,
             "edges": edges,
         }
+        # TEMP(planes)
+        planes = sorted(set(plane_of.values()))
+        if planes:
+            view["planes"] = planes
+            view["planeColors"] = {str(p): self._plane_color(p) for p in planes}
+        return view
 
     @staticmethod
     def _load_infrastructure(input_file):

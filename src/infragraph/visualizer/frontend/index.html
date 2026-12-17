@@ -77,6 +77,9 @@
     <!-- Graph box which will be filled by vis.js -->
     <main id="graph-container"></main>
 
+    <!-- TEMP(planes): show/hide chips for the planes of a multiplanar fabric -->
+    <div id="planeBar"></div>
+
     <!-- Legend -->
     <button id="btn-hint" title="Show legend">?</button>
     <div id="legend" style="display:none;">
@@ -97,6 +100,7 @@
         <div class="legend-hint">Hold a node → see connected nodes</div>
         <div class="legend-hint">Compressed → merge equivalent nodes (large fabrics)</div>
         <div class="legend-hint">Click a rack/pod node → see its servers and uplinks</div>
+        <div class="legend-hint">Plane chips (top) → show or hide a plane; links are coloured by plane</div>
     </div>
 
     <!-- Transient message, e.g. an action that was refused -->
@@ -199,6 +203,7 @@
     <script src="js/filters.js"></script>
     <script src="js/search.js"></script>
     <script src="js/controller.js"></script>
+    <script src="js/planes.js"></script>  <!-- TEMP(planes) -->
 
     <script src="js/app.js"></script>
 </body>

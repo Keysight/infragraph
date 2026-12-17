@@ -107,6 +107,9 @@ function render(data, options) {
         });
     }
 
+    // TEMP(planes): plane frames and the show/hide chips
+    if (typeof initPlanes === 'function') initPlanes(net, data);
+
     var clickTimer = null;
 
     net.on('hold', function (params) {
