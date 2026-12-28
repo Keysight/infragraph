@@ -22,8 +22,8 @@ It consists of the following devices:
 The above devices will be interconnected in the following manner:
 
 * each `leaf` switch is connected directly to 1 `server` and to all `spine` switches
-* every `server` is connected to a `leaf` switch at 100 gpbs
-* every `leaf` switch is connected to every `spine` switch at 400 gpbs
+* every `server` is connected to a `leaf` switch at 100 gbps
+* every `leaf` switch is connected to every `spine` switch at 400 gbps
 
 ## Standardized Definitions
 A standardized definition of the preceding two tier clos fabric can be created by following these steps:

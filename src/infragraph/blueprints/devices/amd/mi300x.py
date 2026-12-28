@@ -7,13 +7,13 @@ from infragraph.infragraph import *
 class MI300X(Device):
 
     """
-    This blueprint returns a topology for typical NIC, GPU, and PCIe Switch configuration inside a AI/ML host
+    This blueprint returns a topology for typical NIC, GPU, and PCIe Switch configuration inside an AI/ML host
     """
 
     def __init__(self):
         super(Device, self).__init__()
         self.name = "mi300x"
-        self.description = "NIC, GPU, and PCIe Switch Configuration Inside a AI/ML Host"
+        self.description = "NIC, GPU, and PCIe Switch Configuration Inside an AI/ML Host"
 
         cpu = self.components.add(
             name="cpu",

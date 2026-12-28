@@ -15,7 +15,7 @@
 
 InfraGraph defines a [model-driven, vendor-neutral API](https://infragraph.dev/openapi.html) for capturing a system of systems suitable for use in co-designing AI/HPC solutions.
 
-The model and API allows for defining physical infrastructure using a standardized graph like terminology.
+The model and API allow for defining physical infrastructure using a standardized graph like terminology.
 
 In addition to the base graph definition, user provided `annotations` can `extend the graph` allowing for an unlimited number of different physical and/or logical characteristics/view.
 

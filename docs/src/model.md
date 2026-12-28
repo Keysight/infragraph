@@ -29,7 +29,7 @@ The Device message defines a device which is a part of the infrastructure. This 
 * name: An optional field allowing users to define the name of the device
 * components: A dictionary which stores the component message with the key as the component name. This message is defined in the later section
 * links: Another dictionary which stores the link message with the link name. 
-* connections: A list of connections that describe how components are connected to each other in a single device. Each element of this list is a string that describe the component connection and is described as:
+* connections: A list of connections that describe how components are connected to each other in a single device. Each element of this list is a string that describes the component connection and is described as:
     ```
     source_component_name "." source_component_index "." link_name "." destination_component_name "." destination_component_index 
     ```
@@ -58,7 +58,7 @@ message Component {
 
 The component message defines three major fields:
 * name: An optional field which gives the name of the component. The name is also provided as a **key** in the **components** dictionary field type of device message.
-* count: The count defines the total components present. Lets assume we have a *nic* component with a count of 8. This would create 8 instances of the nic component whose properies would remain the same with a zero based indexing. This is analogous to the concept of classes and objects where the component message acts as the blueprint and count indicates the number of objects created. 
+* count: The count defines the total components present. Let's assume we have a *nic* component with a count of 8. This would create 8 instances of the nic component whose properties would remain the same with a zero based indexing. This is analogous to the concept of classes and objects where the component message acts as the blueprint and count indicates the number of objects created. 
 * type: The component datamodel allows to describe component of a certain type. The type can be:
     * CPU
     * XPU
@@ -66,7 +66,7 @@ The component message defines three major fields:
     * Switch
     * Custom
 
-    Each of these types are defined as another message. The section below describes the message format of component type.
+    Each of these types is defined as another message. The section below describes the message format of component type.
 
 #### CPU Component
 
@@ -113,7 +113,7 @@ enum MemoryType {
   MEM_CXL = 3;
 }
 ```
-The user can set either of the memory type to the CPU, XPU or CustomComponent Type. The memory could be either:
+The user can set any of the memory types to the CPU, XPU or CustomComponent Type. The memory could be either:
 * Unspecified
 * Random Access Memory
 * High Bandwidth Memory Interface
@@ -231,8 +231,8 @@ message DeviceInstances {
 
 The Device Instances message is used to instantiate the Device in the infrastructure. This message contains three fields:
 * name: the name of the device instance. This is used to categorize the device. For example: a switch defined in the **inventory - devices** message can be used as a Rack Switch, POD Switch or a Spine Switch. The name allows to create/provide a unique name to a set of devices. 
-* device: The name of the actual device that exist in the **inventory - devices**  field. This links the device which we want to use.
-* count: The number of instances of device in the infrastructure under this name. This should always be >= 1. This also indiates the number of instances we need for a specific device under a certain name. This is again analogous to component modelling but done on a device level. The indexing starts at 0 and provides a unique identifier to create a device instance.
+* device: The name of the actual device that exists in the **inventory - devices**  field. This links the device which we want to use.
+* count: The number of instances of device in the infrastructure under this name. This should always be >= 1. This also indicates the number of instances we need for a specific device under a certain name. This is again analogous to component modelling but done on a device level. The indexing starts at 0 and provides a unique identifier to create a device instance.
 
 ### Infrastructure
 
@@ -246,7 +246,7 @@ message Infrastructure {
 
 The Infrastructure message establishes an inventory of devices and links, instances of the inventory, connectivity between those instances and any custom user information about devices, components, links and instances.
 
-This holds the inventory which contains the devices, links; the device_instances map that hold all the devices instantiated and a list of connections. The connection format is defined as a string of the following elements separated by a "."
+This holds the inventory which contains the devices, links; the device_instances map that holds all the devices instantiated and a list of connections. The connection format is defined as a string of the following elements separated by a "."
 
 ```
 source_device_instance_name

@@ -268,7 +268,7 @@ message Component {
   // - `nic` A high level definition for a network interface card, for more detailed breakdowns
   // create a device representing a specific type network interface card
   // - `memory` A high level definition for memory
-  // - `port` A high level definitiion for an IO port
+  // - `port` A high level definition for an IO port
   // - `switch` A high level definition for an internal switch connecting components
   // required = true
   optional Choice.Enum choice = 4;
