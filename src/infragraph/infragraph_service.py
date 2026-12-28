@@ -426,7 +426,7 @@ class InfraGraphService(Api):
                 endpoints1 = self._expand_device_endpoint(device.name, edge.ep1)
                 endpoints2 = self._expand_device_endpoint(device.name, edge.ep2)
                 for src_eps, dst_eps in [(x, y) for x, y in zip(endpoints1, endpoints2)]:
-                    if edge.scheme == DeviceEdge.MANY2MANY:  # cartesion product
+                    if edge.scheme == DeviceEdge.MANY2MANY:  # cartesian product
                         for src, dst in [(x, y) for x in src_eps for y in dst_eps]:
                             if src == dst:
                                 continue
@@ -461,7 +461,7 @@ class InfraGraphService(Api):
             endpoints2 = self._expand_instance_endpoint(instance2, edge.ep2)
             edge_attrs = self._link_edge_attrs(edge.link, infrastructure_links.get(edge.link))
             for src_eps, dst_eps in [(x, y) for x, y in zip(endpoints1, endpoints2)]:
-                if edge.scheme == InfrastructureEdge.MANY2MANY:  # cartesion product
+                if edge.scheme == InfrastructureEdge.MANY2MANY:  # cartesian product
                     for src, dst in [(x, y) for x in src_eps for y in dst_eps]:
                         if src == dst:
                             continue 

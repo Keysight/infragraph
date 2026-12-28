@@ -9,7 +9,7 @@ class ClosFabric(Infrastructure):
     - 4 generic servers
     - each generic server with 2 npus and 2 nics
     - 4 leaf switches each with 16 ports
-    - 3 spine switch each with 16 ports
+    - 3 spine switches each with 16 ports
     - connectivity between servers and leaf switches is 100G
     - connectivity between servers and spine switch is 400G
     """
